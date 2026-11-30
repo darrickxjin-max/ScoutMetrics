@@ -122,10 +122,38 @@ export const JdInputModal: React.FC<JdInputModalProps> = ({
         }),
       });
 
-      const data = (await response.json()) as { analysis?: HeadhuntingAnalysis; error?: string };
+      const rawBody = await response.text();
+      let data: { analysis?: HeadhuntingAnalysis; error?: string } | null = null;
+      if (rawBody.trim()) {
+        try {
+          data = JSON.parse(rawBody) as { analysis?: HeadhuntingAnalysis; error?: string };
+        } catch {
+          data = null;
+        }
+      }
 
-      if (!response.ok || !data.analysis) {
-        throw new Error(data.error || '분석 요청에 실패했습니다.');
+      if (!response.ok || !data?.analysis) {
+        if (data?.error) {
+          throw new Error(data.error);
+        }
+        if (response.status === 404 || response.status === 405) {
+          throw new Error(
+            `분석 API(/api/analyze)를 호출할 수 없습니다(HTTP ${response.status}). Cloudflare Pages 배포 시 Functions 설정과 GEMINI_API_KEY 환경변수를 확인해 주세요.`
+          );
+        }
+        if ([502, 503, 504, 520, 522, 524].includes(response.status)) {
+          throw new Error(
+            `서버 또는 게이트웨이 응답이 지연되어 중단되었습니다(HTTP ${response.status}). 잠시 후 다시 시도해 주세요.`
+          );
+        }
+        if (!rawBody.trim()) {
+          throw new Error(
+            `서버에서 빈 응답이 반환되었습니다(HTTP ${response.status}). 백엔드 API 상태와 GEMINI_API_KEY 설정을 확인해 주세요.`
+          );
+        }
+        throw new Error(
+          `분석 서버 응답을 해석할 수 없습니다(HTTP ${response.status}). 잠시 후 다시 시도해 주세요.`
+        );
       }
 
       onAnalysisComplete(data.analysis);

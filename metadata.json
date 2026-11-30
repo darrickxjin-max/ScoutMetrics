@@ -1,0 +1,6 @@
+{
+  "name": "ScoutMetrics - 채용 시장성 및 입사 확률 분석 대시보드",
+  "description": "헤드헌팅 실무 관점에서 기업 매력도(C_index), 후보자 스코어카드(100점), Tier별 후보자 풀 및 단계별 전환율, 최종 입사 성공 확률을 정량·정성 분석하는 대시보드",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
